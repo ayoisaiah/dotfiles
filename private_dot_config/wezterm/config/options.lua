@@ -12,7 +12,9 @@ return function(config)
 	config.color_scheme = appearance.color_scheme
 	config.window_decorations = "RESIZE"
 	config.hide_tab_bar_if_only_one_tab = false
-	config.default_domain = "WSL:Ubuntu-24.04"
+	if wezterm.target_triple:find("windows") then
+		config.default_domain = "WSL:Ubuntu-24.04"
+	end
 	config.default_cursor_style = "SteadyBar"
 
 	config.inactive_pane_hsb = {
