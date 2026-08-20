@@ -53,6 +53,30 @@ M.opts = {
 	install_dir = vim.fn.stdpath("data") .. "/site",
 }
 
+function M.refresh_visible()
+	local refreshed = {}
+	for _, win in ipairs(vim.api.nvim_list_wins()) do
+		local buf = vim.api.nvim_win_get_buf(win)
+		if not refreshed[buf] then
+			if vim.bo[buf].filetype == "" then
+				local filetype = vim.filetype.match({ buf = buf })
+				if filetype then
+					vim.bo[buf].filetype = filetype
+				end
+			end
+
+			if vim.bo[buf].filetype ~= "" then
+				vim.treesitter.stop(buf)
+				if pcall(vim.treesitter.start, buf) then
+					vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				end
+			end
+
+			refreshed[buf] = true
+		end
+	end
+end
+
 function M.setup()
 	vim.api.nvim_create_autocmd("FileType", {
 		group = vim.api.nvim_create_augroup("treesitter", { clear = true }),

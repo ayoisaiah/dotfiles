@@ -3,6 +3,11 @@ local config = function()
 
 	require("auto-session").setup({
 		log_level = vim.log.levels.ERROR,
+		post_restore_cmds = {
+			function()
+				vim.schedule(require("lang.treesitter").refresh_visible)
+			end,
+		},
 		session_lens = {
 			load_on_setup = false,
 			picker_opts = { border = true },
