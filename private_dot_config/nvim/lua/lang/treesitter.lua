@@ -78,6 +78,8 @@ function M.refresh_visible()
 end
 
 function M.setup()
+	vim.treesitter.language.register("markdown", "mdx")
+
 	vim.api.nvim_create_autocmd("FileType", {
 		group = vim.api.nvim_create_augroup("treesitter", { clear = true }),
 		callback = function()

@@ -28,7 +28,7 @@ autocmd("BufWritePost", {
 
 autocmd({ "BufRead", "BufNewFile" }, {
 	group = bufferGroup,
-	pattern = { "*.md", "*.txt" },
+	pattern = { "*.md", "*.txt", "*.mdx" },
 	callback = function()
 		vim.opt_local.spell = true
 	end,
@@ -74,7 +74,7 @@ autocmd("TextYankPost", {
 
 autocmd("FileType", {
 	group = bufferGroup,
-	pattern = { "markdown", "text", "gitcommit" },
+	pattern = { "markdown", "text", "gitcommit", "mdx" },
 	callback = function()
 		require("lang.markdown").setup_buffer()
 	end,
@@ -147,3 +147,24 @@ autocmd({ "BufEnter", "BufNewFile" }, {
 	command = "set filetype=json",
 	desc = "Highlight .djlintrc files as JSON",
 })
+
+vim.filetype.add({
+	extension = {
+		mdx = "mdx",
+	},
+})
+
+if vim.env.ZELLIJ then
+	local osc7_group = augroup("zellij_osc7", { clear = true })
+	local function emit_osc7()
+		local cwd = fn.getcwd()
+		local hostname = fn.hostname()
+		io.write(string.format("\x1b]7;file://%s%s\x07", hostname, cwd))
+	end
+
+	autocmd({ "VimEnter", "DirChanged" }, {
+		group = osc7_group,
+		callback = emit_osc7,
+		desc = "Notify Zellij of current directory via OSC 7",
+	})
+end

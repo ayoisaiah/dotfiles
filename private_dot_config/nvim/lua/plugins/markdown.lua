@@ -1,6 +1,6 @@
 return {
 	"tadmccorkle/markdown.nvim",
-	ft = "markdown",
+	ft = { "markdown", "mdx" },
 	opts = {
 		mappings = {
 			inline_surround_toggle = "gs",

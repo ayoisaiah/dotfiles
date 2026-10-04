@@ -29,6 +29,7 @@ M.formatters_by_ft = {
 	javascript = { "biome-check" },
 	typescript = { "biome-check" },
 	markdown = { "prettier" },
+	mdx = { "prettier" },
 	pug = { "prettier" },
 	css = { "biome-check" },
 	html = { "djlint" },
