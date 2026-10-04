@@ -1,196 +1,106 @@
 local wezterm = require("wezterm")
-local projects = require("projects")
 
 local act = wezterm.action
-local mux = wezterm.mux
 
--- Helpers ---------------------------------------------------------------------
-local function move_focus(key, direction)
-	return {
-		key = key,
-		mods = "ALT",
-		action = act.ActivatePaneDirection(direction),
-	}
-end
-
-local function split(key, split_action)
-	return {
-		key = key,
-		mods = "ALT",
-		action = split_action,
-	}
-end
-
-local function switch_tab_number(key, idx)
-	return {
-		key = key,
-		mods = "ALT",
-		action = act.ActivateTab(idx),
-	}
-end
-
-local function leader(key, action)
-	return {
-		key = key,
-		mods = "LEADER",
-		action = action,
-	}
-end
-
--- Keymaps ---------------------------------------------------------------------
+-- Keymaps & Mouse Bindings ----------------------------------------------------
 return function(config)
-	local keys = {}
+	local keys = {
+		-- Config / Debug ------------------------------------------------------------
+		{
+			key = "r",
+			mods = "CTRL|SHIFT",
+			action = act.ReloadConfiguration,
+		},
 
-	-- Splits --------------------------------------------------------------------
-	table.insert(keys, split("r", act.SplitHorizontal({ domain = "CurrentPaneDomain" })))
-	table.insert(keys, split("d", act.SplitVertical({ domain = "CurrentPaneDomain" })))
+		-- Clipboard -----------------------------------------------------------------
+		{
+			key = "c",
+			mods = "CTRL|SHIFT",
+			action = act.CopyTo("Clipboard"),
+		},
+		{
+			key = "v",
+			mods = "CTRL|SHIFT",
+			action = act.PasteFrom("Clipboard"),
+		},
+		{
+			key = "Insert",
+			mods = "SHIFT",
+			action = act.PasteFrom("Clipboard"),
+		},
 
-	-- Pane navigation -----------------------------------------------------------
-	table.insert(keys, move_focus("h", "Left"))
-	table.insert(keys, move_focus("j", "Down"))
-	table.insert(keys, move_focus("k", "Up"))
-	table.insert(keys, move_focus("l", "Right"))
+		-- Quick actions -------------------------------------------------------------
+		{
+			key = "u",
+			mods = "ALT",
+			action = act.QuickSelectArgs({
+				label = "open url",
+				patterns = {
+					"\\((https?://\\S+)\\)",
+					"\\[(https?://\\S+)\\]",
+					"\\{(https?://\\S+)\\}",
+					"<(https?://\\S+)>",
+					"\\bhttps?://\\S+[)/a-zA-Z0-9-]+",
+				},
+				action = wezterm.action_callback(function(window, pane)
+					local url = window:get_selection_text_for_pane(pane)
+					wezterm.log_info("opening: " .. url)
+					wezterm.open_with(url)
+				end),
+			}),
+		},
+	}
 
-	-- Tabs ----------------------------------------------------------------------
-	table.insert(keys, leader("C", act.SpawnTab("CurrentPaneDomain")))
-	table.insert(keys, leader("w", act.ShowTabNavigator))
-	table.insert(keys, { key = "&", mods = "LEADER|SHIFT", action = act.CloseCurrentTab({ confirm = true }) })
-
-	table.insert(keys, {
-		key = ",",
-		mods = "LEADER",
-		action = act.PromptInputLine({
-			description = "Enter new name for tab",
-			action = wezterm.action_callback(function(window, _pane, line)
-				if line then
-					window:active_tab():set_title(line)
-				end
-			end),
-		}),
-	})
-
-	-- Create and rename tab immediately
-	table.insert(keys, {
-		key = "c",
-		mods = "LEADER|SHIFT",
-		action = wezterm.action_callback(function(window, pane)
-			window:perform_action(act.SpawnTab("CurrentPaneDomain"), pane)
-
-			window:perform_action(
-				act.PromptInputLine({
-					description = "New tab name",
-					action = wezterm.action_callback(function(win, _pane, line)
-						if line then
-							win:active_tab():set_title(line)
-						end
-					end),
-				}),
-				pane
-			)
-		end),
-	})
-
-	-- Tab navigation (ALT+number) ----------------------------------------------
-	for i = 1, 9 do
-		table.insert(keys, switch_tab_number(tostring(i), i - 1))
-	end
-
-	-- Tab navigation (relative) -------------------------------------------------
-	table.insert(keys, { key = ",", mods = "ALT", action = act.ActivateTabRelative(1) })
-	table.insert(keys, { key = ".", mods = "ALT", action = act.ActivateTabRelative(-1) })
-
-	-- Tab reordering ------------------------------------------------------------
-	table.insert(keys, { key = "o", mods = "ALT", action = act.MoveTabRelative(1) })
-	table.insert(keys, { key = "i", mods = "ALT", action = act.MoveTabRelative(-1) })
-	table.insert(keys, { key = "I", mods = "ALT|SHIFT", action = act.MoveTab(0) })
-	table.insert(keys, {
-		key = "O",
-		mods = "ALT|SHIFT",
-		action = wezterm.action_callback(function(window, pane)
-			local tabs = window:mux_window():tabs()
-			window:perform_action(wezterm.action.MoveTab(#tabs - 1), pane)
-		end),
-	})
-
-	-- Workspace / launcher / projects ------------------------------------------
-	table.insert(keys, leader("p", projects.choose_project()))
-	table.insert(keys, leader("s", act.ShowLauncherArgs({ flags = "FUZZY|WORKSPACES" })))
-	table.insert(keys, {
-		key = "$",
-		mods = "LEADER|SHIFT",
-		action = act.PromptInputLine({
-			description = "Enter new name for session",
-			action = wezterm.action_callback(function(window, _pane, line)
-				if line then
-					mux.rename_workspace(window:mux_window():get_workspace(), line)
-				end
-			end),
-		}),
-	})
-	table.insert(keys, {
-		key = "n",
-		mods = "LEADER",
-		action = act.PromptInputLine({
-			description = "New workspace name",
-			action = wezterm.action_callback(function(window, pane, line)
-				if not line or line == "" then
-					return
-				end
-
-				window:perform_action(
-					act.SwitchToWorkspace({
-						name = line,
-						-- Optional: what to spawn in the new workspace (only used when creating)
-						spawn = { domain = "CurrentPaneDomain" },
-					}),
-					pane
-				)
-			end),
-		}),
-	})
-
-	-- Config / Debug ------------------------------------------------------------
-	table.insert(keys, {
-		key = "R",
-		mods = "LEADER|SHIFT",
-		action = act.ReloadConfiguration,
-	})
-
-	-- Pane management -----------------------------------------------------------
-	table.insert(keys, leader("x", act.CloseCurrentPane({ confirm = false })))
-	table.insert(keys, leader("z", act.TogglePaneZoomState))
-
-	-- Copy mode -----------------------------------------------------------------
-	table.insert(keys, leader("[", act.ActivateCopyMode))
-
-	-- Quick actions -------------------------------------------------------------
-	table.insert(keys, {
-		key = "u",
-		mods = "ALT",
-		action = act.QuickSelectArgs({
-			label = "open url",
-			patterns = {
-				"\\((https?://\\S+)\\)",
-				"\\[(https?://\\S+)\\]",
-				"\\{(https?://\\S+)\\}",
-				"<(https?://\\S+)>",
-				"\\bhttps?://\\S+[)/a-zA-Z0-9-]+",
-			},
-			action = wezterm.action_callback(function(window, pane)
-				local url = window:get_selection_text_for_pane(pane)
-				wezterm.log_info("opening: " .. url)
-				wezterm.open_with(url)
-			end),
-		}),
-	})
-
-	local function extend(dst, src)
-		for _, v in ipairs(src or {}) do
-			table.insert(dst, v)
-		end
-	end
-
-	-- extend(keys, require("config.plugins.resurrect.config").keys)
+	-- NOTE: The following multiplexer keymaps are disabled to avoid clashing with Zellij:
+	-- - Leader key: Ctrl-a (clashed with Zellij Tmux-mode prefix)
+	-- - Splits: Alt-d (Down), Alt-r (Right)
+	-- - Pane navigation: Alt-h, Alt-j, Alt-k, Alt-l
+	-- - Tab navigation: Alt-1 through Alt-9, Alt-, / Alt-.
+	-- - Tab reordering: Alt-i (MoveLeft), Alt-o (MoveRight), Alt-I, Alt-O
+	-- - Pane/Tab/Session management: Leader + (x, z, c, C, w, &, ,, p, s, $, n, [)
 
 	config.keys = keys
+
+	-- Mouse Bindings ------------------------------------------------------------
+	config.mouse_bindings = {
+		-- Right-click to paste from clipboard
+		{
+			event = { Down = { streak = 1, button = "Right" } },
+			mods = "NONE",
+			action = act.PasteFrom("Clipboard"),
+		},
+		-- Ctrl-Click to open hyperlinks
+		{
+			event = { Up = { streak = 1, button = "Left" } },
+			mods = "CTRL",
+			action = act.OpenLinkAtMouseCursor,
+		},
+		{
+			event = { Down = { streak = 1, button = "Left" } },
+			mods = "CTRL",
+			action = act.Nop,
+		},
+		-- Shift-Click to open hyperlinks (bypasses terminal app mouse capture)
+		{
+			event = { Up = { streak = 1, button = "Left" } },
+			mods = "SHIFT",
+			action = act.OpenLinkAtMouseCursor,
+		},
+		{
+			event = { Down = { streak = 1, button = "Left" } },
+			mods = "SHIFT",
+			action = act.Nop,
+		},
+		-- Ctrl+Shift-Click to open hyperlinks
+		{
+			event = { Up = { streak = 1, button = "Left" } },
+			mods = "CTRL|SHIFT",
+			action = act.OpenLinkAtMouseCursor,
+		},
+		{
+			event = { Down = { streak = 1, button = "Left" } },
+			mods = "CTRL|SHIFT",
+			action = act.Nop,
+		},
+	}
 end

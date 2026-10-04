@@ -1,14 +1,14 @@
 layout {
   pane stacked=true {
     pane {
-      cwd "$HOME/dev/repos/f2"
+      cwd "{{ .chezmoi.homeDir }}/dev/repos/zeno"
       command "nvim"
-      name "cli"
+      name "Editor"
     }
     pane {
-      cwd "$HOME/dev/repos/f2-docs"
-      command "nvim"
-      name "docs"
+      cwd "{{ .chezmoi.homeDir }}/dev/repos/zeno"
+      command ""
+      name "Server"
     }
   }
   pane size=1 borderless=true {

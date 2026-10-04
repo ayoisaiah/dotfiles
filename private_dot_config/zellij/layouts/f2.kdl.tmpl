@@ -1,14 +1,14 @@
 layout {
   pane stacked=true {
     pane {
-      cwd "$HOME/dev/repos/stellar-photos/extension"
+      cwd "{{ .chezmoi.homeDir }}/dev/repos/f2"
       command "nvim"
-      name "Web Extension"
+      name "cli"
     }
     pane {
-      cwd "$HOME/dev/repos/stellar-photos/server"
+      cwd "{{ .chezmoi.homeDir }}/dev/repos/f2-docs"
       command "nvim"
-      name "Server"
+      name "docs"
     }
   }
   pane size=1 borderless=true {

@@ -1,12 +1,12 @@
 layout {
   pane stacked=true {
     pane {
-      cwd "$HOME/dev/repos/bin-it"
+      cwd "{{ .chezmoi.homeDir }}/dev/repos/bin-it"
       command "nvim"
       name "Code"
     }
     pane {
-      cwd "$HOME/dev/repos/bin-it"
+      cwd "{{ .chezmoi.homeDir }}/dev/repos/bin-it"
       command "just test"
       name "Tests"
     }

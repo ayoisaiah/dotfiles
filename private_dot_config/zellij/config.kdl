@@ -34,15 +34,16 @@ keybinds clear-defaults=true {
     scroll {
         bind "q" { ScrollToBottom; SwitchToMode "Normal"; }
         bind "e" { EditScrollback; SwitchToMode "Normal"; }
-        bind "s" { SwitchToMode "EnterSearch"; SearchInput 0; }
+        bind "s" "/" { SwitchToMode "EnterSearch"; SearchInput 0; }
         bind "G" { ScrollToBottom; }
         bind "g" { ScrollToTop; }
         bind "j" "Down" { ScrollDown; }
         bind "k" "Up" { ScrollUp; }
         bind "f" "PageDown" { PageScrollDown; }
         bind "b" "PageUp" { PageScrollUp; }
-        bind "d" { HalfPageScrollDown; }
-        bind "u" { HalfPageScrollUp; }
+        bind "d" "Ctrl d" { HalfPageScrollDown; }
+        bind "u" "Ctrl u" { HalfPageScrollUp; }
+        bind "y" "c" "Enter" { Copy; SwitchToMode "Normal"; }
     }
 
     search {
@@ -67,13 +68,15 @@ keybinds clear-defaults=true {
     }
 
     renametab {
+        bind "Enter" { SwitchToMode "Normal"; }
         bind "Ctrl c" { SwitchToMode "Normal"; }
-        bind "Esc" { UndoRenameTab; SwitchToMode "Tmux"; }
+        bind "Esc" { UndoRenameTab; SwitchToMode "Normal"; }
     }
 
     renamepane {
+        bind "Enter" { SwitchToMode "Normal"; }
         bind "Ctrl c" { SwitchToMode "Normal"; }
-        bind "Esc" { UndoRenamePane; SwitchToMode "Pane"; }
+        bind "Esc" { UndoRenamePane; SwitchToMode "Normal"; }
     }
 
     tmux {
@@ -90,18 +93,32 @@ keybinds clear-defaults=true {
         bind "x" { CloseFocus; SwitchToMode "Normal"; }
         bind "m" { SwitchToMode "Move"; }
         bind "Ctrl r" { SwitchToMode "Resize"; }
-        bind "c" { NewTab; }
+        bind "c" { NewTab; SwitchToMode "RenameTab"; TabNameInput 0; }
         bind "o" { FocusNextPane; }
         bind "d" { Detach; }
         bind "Ctrl q" { Quit; }
         bind "r" { SwitchToMode "RenamePane"; PaneNameInput 0;}
         bind "t" { TogglePaneEmbedOrFloating; SwitchToMode "Normal"; }
+        bind "f" { TogglePaneFrames; SwitchToMode "Normal"; }
+        bind "b" { BreakPane; SwitchToMode "Normal"; }
         bind "Space" { NextSwapLayout; }
         bind "s" {
-            LaunchOrFocusPlugin "zellij:session-manager" {
+            LaunchOrFocusPlugin "session-manager" {
                 floating true
                 move_to_focused_tab true
+                multi_screen true
             };
+            SwitchToMode "Normal"
+        }
+        bind "p" {
+            Run "fish" "-c" "zp" {
+                floating true
+                close_on_exit true
+                width "60%"
+                height "50%"
+                x "20%"
+                y "25%"
+            }
             SwitchToMode "Normal"
         }
 
@@ -115,7 +132,18 @@ keybinds clear-defaults=true {
     shared_except "locked" {
         // Panes
         bind "Alt n" { NewPane; }
-        // bind "Alt N" { NewPane "Stacked"; }
+        bind "Alt s" { NewPane "stacked"; }
+        bind "Alt p" {
+            Run "fish" "-c" "zp" {
+                floating true
+                close_on_exit true
+                width "60%"
+                height "50%"
+                x "20%"
+                y "25%"
+            }
+        }
+        bind "Alt P" { TogglePanePinned; }
         bind "Alt w" { ToggleFloatingPanes; }
         bind "Alt h" "Alt Left" { MoveFocus "Left"; }
         bind "Alt l" "Alt Right" { MoveFocus "Right"; }
@@ -136,12 +164,13 @@ keybinds clear-defaults=true {
         bind "Alt 9" { GoToTab 9; }
         bind "Alt i" { MoveTab "Left"; }
         bind "Alt o" { MoveTab "Right"; }
-        bind "Ctrl n" { NewTab; SwitchToMode "RenameTab"; TabNameInput 0; }
+        bind "Alt t" "Ctrl n" { NewTab; SwitchToMode "RenameTab"; TabNameInput 0; }
 
         bind "Alt =" "Alt +" { Resize "Increase"; }
         bind "Alt -" { Resize "Decrease"; }
         bind "Alt [" { PreviousSwapLayout; }
         bind "Alt ]" { NextSwapLayout; }
+        bind "Alt c" { Copy; }
     }
 
     shared_except "normal" "locked" {
@@ -158,7 +187,9 @@ plugins {
     status-bar location="zellij:status-bar"
     strider location="zellij:strider"
     compact-bar location="zellij:compact-bar"
-    session-manager location="zellij:session-manager"
+    session-manager location="zellij:session-manager" {
+        multi_screen true
+    }
     welcome-screen location="zellij:session-manager" {
         welcome_screen true
     }
@@ -186,3 +217,23 @@ themes {
 theme "kanagawa"
 
 default_layout "compact"
+pane_frames false
+
+// --- Terminal Independence & Protocols ---
+support_kitty_keyboard_protocol true
+support_kitty_graphics_protocol true
+styled_underlines true
+osc8_hyperlinks true
+
+// --- Session Persistence & Resilience ---
+attach_to_session true
+session_serialization true
+serialize_pane_viewport true
+scrollback_lines_to_serialize 10000
+on_force_close "detach"
+
+// --- Mouse & Clipboard ---
+mouse_mode true
+scrollback_editor "nvim"
+copy_clipboard "system"
+copy_on_select true
