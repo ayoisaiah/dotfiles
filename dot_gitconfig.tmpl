@@ -39,6 +39,8 @@
     hist = log --pretty=format:'%h %ad | %s%d [%an]' --graph --date=short
     type = cat-file -t
     dump = cat-file -p
+    dt = difftool
+
 
 [push]
     default = simple
@@ -63,10 +65,18 @@
     sort = version:refname
 
 [diff]
+    tool = kitty
     algorithm = histogram
     colorMoved = plain
     mnemonicPrefix = true
     renames = true
+
+[difftool]
+    prompt = false
+
+[difftool "kitty"]
+    cmd = kitty +kitten diff $LOCAL $REMOTE
+
 
 [interactive]
     diffFilter = delta --color-only
