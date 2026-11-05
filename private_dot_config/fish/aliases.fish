@@ -11,11 +11,11 @@ alias y="yarn"
 alias p="pnpm"
 
 # Replace ls with eza
-alias ls="eza --icons --hyperlink"
-alias l="eza --icons --hyperlink --group-directories-first"
-alias ll="eza --icons --hyperlink --group-directories-first --long --git"
-alias la="eza --icons --hyperlink --group-directories-first --long --all --git"
-alias lt="eza --icons --hyperlink --group-directories-first --tree"
+alias ls="eza --icons --hyperlink=auto"
+alias l="eza --icons --hyperlink=auto --group-directories-first"
+alias ll="eza --icons --hyperlink=auto --group-directories-first --long --git"
+alias la="eza --icons --hyperlink=auto --group-directories-first --long --all --git"
+alias lt="eza --icons --hyperlink=auto --group-directories-first --tree"
 
 alias brl="br -dp"
 alias brgs="br -gc :gs"
@@ -46,6 +46,7 @@ alias aa="NVIM_APPNAME=ArchVim nvim"
 
 # Kitty uses TERM=kitty which causes issues with remote sessions
 alias ssh="TERM=xterm-256color command ssh"
+alias s="kitten ssh"
 
 alias lss="/usr/bin/ls"
 

@@ -7,6 +7,8 @@ set -gx LC_CTYPE "en_US.UTF-8"
 # OS specific setup
 if test (uname -s) = Darwin
     eval "$(/opt/homebrew/bin/brew shellenv)"
+else if test -x /home/linuxbrew/.linuxbrew/bin/brew
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv fish)"
 end
 
 # --- Default Apps ---
@@ -43,9 +45,6 @@ fish_add_path --global "$HOME/.cargo/bin"
 set -gx DENO_INSTALL "$HOME/.deno"
 fish_add_path --global "$DENO_INSTALL/bin"
 
-# JavaScript / Node
-fish_add_path --global "$HOME/.bun/bin"
-
 # .NET
 set -gx DOTNET_ROOT "$HOME/.dotnet"
 fish_add_path --global "$DOTNET_ROOT"
@@ -60,7 +59,6 @@ set fzf_fd_opts --hidden --follow --ignore-file "$HOME/.vimignore"
 set -gx BAT_THEME gruvbox-dark
 
 # Mise
-set -gx MISE_NPM_BUN true
 fish_add_path --global "$HOME/.local/share/mise/shims"
 
 # Mason-managed Neovim tooling
