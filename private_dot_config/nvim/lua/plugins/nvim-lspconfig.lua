@@ -16,6 +16,7 @@ local config = function()
 		{ "<leader>la", vim.lsp.buf.code_action, desc = "LSP code action" },
 		{ "<leader>lW", telescope_builtin("lsp_dynamic_workspace_symbols"), desc = "Dynamic workspace symbols" },
 		{ "<leader>ld", vim.lsp.buf.definition, desc = "Go to definition" },
+		{ "<leader>lD", "<cmd>ToggleDiag<CR>", desc = "Toggle diagnostics / warnings" },
 		{
 			"<leader>lf",
 			function()

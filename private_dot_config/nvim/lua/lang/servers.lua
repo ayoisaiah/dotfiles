@@ -190,6 +190,9 @@ M.servers = {
 			"typescript",
 		},
 	},
+	marksman = {
+		filetypes = { "markdown", "markdown.mdx", "mdx" },
+	},
 }
 
 return M

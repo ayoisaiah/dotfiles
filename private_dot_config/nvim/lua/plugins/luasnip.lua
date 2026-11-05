@@ -19,6 +19,7 @@ local config = function()
 	})
 
 	require("luasnip.loaders.from_lua").load({ paths = "~/.config/nvim/snippets" })
+	ls.filetype_extend("mdx", { "markdown" })
 
 	vim.keymap.set({ "i", "s" }, "<C-k>", function()
 		if ls.jumpable(1) then
