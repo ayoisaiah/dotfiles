@@ -132,7 +132,6 @@ keybinds clear-defaults=true {
     shared_except "locked" {
         // Panes
         bind "Alt n" { NewPane; }
-        bind "Alt s" { NewPane "stacked"; }
         bind "Alt p" {
             Run "fish" "-c" "zp" {
                 floating true
