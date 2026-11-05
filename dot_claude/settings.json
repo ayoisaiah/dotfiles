@@ -12,16 +12,9 @@
 		"OTEL_LOG_TOOL_CONTENT": "1"
 	},
 	"enabledPlugins": {
-		"gopls-lsp@claude-plugins-official": true,
-		"dash0-content-skills@dash0hq-content-skills": true
+		"gopls-lsp@claude-plugins-official": true
 	},
 	"extraKnownMarketplaces": {
-		"dash0hq-content-skills": {
-			"source": {
-				"source": "github",
-				"repo": "dash0hq/content-skills"
-			}
-		},
 		"compound-engineering-plugin": {
 			"source": {
 				"source": "github",
