@@ -100,3 +100,6 @@ Dash0
 Jaeger
 Kubernetes
 Automerge
+backends
+Streamable
+OpenTelemetry's
