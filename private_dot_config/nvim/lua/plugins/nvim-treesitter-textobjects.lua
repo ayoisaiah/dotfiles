@@ -64,6 +64,36 @@ local config = function()
 	vim.keymap.set({ "n", "x", "o" }, "[F", function()
 		move.goto_previous_start("@function.inner", "textobjects")
 	end, { desc = "Go to previous function inner" })
+
+	vim.keymap.set({ "n", "x", "o" }, "]c", function()
+		if vim.wo.diff then
+			return vim.cmd.normal({ "]c", bang = true })
+		end
+		move.goto_next_start("@class.outer", "textobjects")
+	end, { desc = "Go to next class / diff hunk" })
+
+	vim.keymap.set({ "n", "x", "o" }, "[c", function()
+		if vim.wo.diff then
+			return vim.cmd.normal({ "[c", bang = true })
+		end
+		move.goto_previous_start("@class.outer", "textobjects")
+	end, { desc = "Go to previous class / diff hunk" })
+
+	vim.keymap.set({ "n", "x", "o" }, "]l", function()
+		move.goto_next_start("@loop.outer", "textobjects")
+	end, { desc = "Go to next loop" })
+
+	vim.keymap.set({ "n", "x", "o" }, "[l", function()
+		move.goto_previous_start("@loop.outer", "textobjects")
+	end, { desc = "Go to previous loop" })
+
+	vim.keymap.set({ "n", "x", "o" }, "]n", function()
+		move.goto_next_start("@conditional.outer", "textobjects")
+	end, { desc = "Go to next conditional" })
+
+	vim.keymap.set({ "n", "x", "o" }, "[n", function()
+		move.goto_previous_start("@conditional.outer", "textobjects")
+	end, { desc = "Go to previous conditional" })
 end
 
 return {

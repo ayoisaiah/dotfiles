@@ -14,32 +14,32 @@ return {
 	},
 	keys = {
 		{
-			"ff",
+			"<leader>fF",
 			function()
 				require("fff").find_files()
 			end,
-			desc = "Fast find files",
+			desc = "Fast find files (fff)",
 		},
 		{
-			"fg",
+			"<leader>fS",
 			function()
 				require("fff").live_grep()
 			end,
-			desc = "Fast live grep",
+			desc = "Fast live grep (fff)",
 		},
 		{
-			"fz",
+			"<leader>fz",
 			function()
 				require("fff").live_grep({ grep = { modes = { "fuzzy", "plain" } } })
 			end,
-			desc = "Fast fuzzy grep",
+			desc = "Fast fuzzy grep (fff)",
 		},
 		{
-			"fc",
+			"<leader>fW",
 			function()
 				require("fff").live_grep({ query = vim.fn.expand("<cword>") })
 			end,
-			desc = "Search current word",
+			desc = "Search current word (fff)",
 		},
 	},
 }
