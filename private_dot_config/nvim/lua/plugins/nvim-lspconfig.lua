@@ -11,6 +11,18 @@ local config = function()
 	end
 
 	-- LSP mappings
+	local function toggle_inlay_hints()
+		local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
+		vim.lsp.inlay_hint.enable(not enabled, { bufnr = 0 })
+	end
+
+	local function toggle_virtual_lines()
+		local current = vim.diagnostic.config().virtual_lines
+		vim.diagnostic.config({
+			virtual_lines = not current and { current_line = true } or false,
+		})
+	end
+
 	wk.add({
 		{ "<leader>l", group = "LSP" },
 		{ "<leader>la", vim.lsp.buf.code_action, desc = "LSP code action" },
@@ -24,8 +36,11 @@ local config = function()
 			end,
 			desc = "Format buffer",
 		},
+		{ "<leader>lh", toggle_inlay_hints, desc = "Toggle inlay hints" },
 		{ "<leader>li", telescope_builtin("lsp_incoming_calls"), desc = "Incoming calls" },
+		{ "<leader>lI", vim.lsp.buf.implementation, desc = "Go to implementation" },
 		{ "<leader>lk", vim.lsp.buf.signature_help, desc = "Signature help" },
+		{ "<leader>lL", toggle_virtual_lines, desc = "Toggle diagnostic virtual lines" },
 		{
 			"<leader>lm",
 			telescope_builtin("lsp_document_symbols", {
@@ -44,6 +59,7 @@ local config = function()
 			}),
 			desc = "Document symbols",
 		},
+		{ "<leader>lT", vim.lsp.buf.type_definition, desc = "Go to type definition" },
 		{
 			"<leader>lv",
 			telescope_builtin("lsp_document_symbols", {
@@ -64,9 +80,21 @@ local config = function()
 
 	wk.add({
 		{ "[", group = "previous" },
-		{ "[c", vim.diagnostic.goto_prev, desc = "previous diagnostic" },
+		{
+			"[d",
+			function()
+				vim.diagnostic.jump({ count = -1 })
+			end,
+			desc = "Previous diagnostic",
+		},
 		{ "]", group = "next" },
-		{ "]c", vim.diagnostic.goto_next, desc = "Next diagnostic" },
+		{
+			"]d",
+			function()
+				vim.diagnostic.jump({ count = 1 })
+			end,
+			desc = "Next diagnostic",
+		},
 	})
 
 	local function setup_server(server_name)
