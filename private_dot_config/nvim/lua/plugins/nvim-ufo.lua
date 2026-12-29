@@ -1,20 +1,21 @@
---TODO: Learn about folding workflow
 local config = function()
-	vim.o.foldcolumn = "1"
-	vim.o.foldlevel = 99
-	vim.o.foldlevelstart = 99
-	vim.o.foldenable = true
-
-	vim.keymap.set("n", "zR", require("ufo").openAllFolds)
-	vim.keymap.set("n", "zM", require("ufo").closeAllFolds)
-
 	local ufo = require("ufo")
 	ufo.setup({
-		close_fold_kinds = { "imports", "comment" },
-		provider_selector = function(bufnr, filetype, buftype)
+		provider_selector = function()
 			return { "treesitter", "indent" }
 		end,
 	})
+
+	vim.keymap.set("n", "zR", ufo.openAllFolds, { desc = "Open all folds" })
+	vim.keymap.set("n", "zM", ufo.closeAllFolds, { desc = "Close all folds" })
+	vim.keymap.set("n", "zr", ufo.openFoldsExceptKinds, { desc = "Open folds except kinds" })
+	vim.keymap.set("n", "zm", ufo.closeFoldsWith, { desc = "Close folds with level" })
+	vim.keymap.set("n", "K", function()
+		local winid = ufo.peekFoldedLinesUnderCursor()
+		if not winid then
+			vim.lsp.buf.hover()
+		end
+	end, { desc = "Peek fold or LSP hover" })
 end
 
 return {
@@ -22,6 +23,6 @@ return {
 	dependencies = {
 		"kevinhwang91/promise-async",
 	},
-	event = "VeryLazy",
-	-- config = config,
+	event = "BufReadPost",
+	config = config,
 }

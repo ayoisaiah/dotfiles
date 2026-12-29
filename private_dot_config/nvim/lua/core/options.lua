@@ -30,8 +30,13 @@ o.textwidth = 80
 o.formatoptions = o.formatoptions + "t"
 o.colorcolumn = o.colorcolumn + "+1"
 o.showmatch = true
-o.lazyredraw = true
 o.ffs = "unix"
+
+-- Folding (keep all folds open by default; nvim-ufo handles fold providers)
+o.foldcolumn = "1"
+o.foldlevel = 99
+o.foldlevelstart = 99
+o.foldenable = true
 
 -- #FINDING FILES
 -- Use the `:find` command to fuzzy search files in the working directory
