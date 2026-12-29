@@ -16,6 +16,7 @@ local config = function()
 		{ "<leader>hs", group = "GitHub reactions" },
 		{ "<leader>l", group = "LSP" },
 		{ "<leader>m", group = "Markdown" },
+		{ "<leader>o", group = "Outline / Nav" },
 		{ "<leader>r", group = "Refactor" },
 		{ "<leader>s", group = "Sessions" },
 		{ "<leader>t", group = "Tasks" },
