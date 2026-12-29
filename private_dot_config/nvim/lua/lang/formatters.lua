@@ -8,6 +8,14 @@ M.formatters = {
 			"80",
 		},
 	},
+	rumdl = {
+		cwd = require("conform.util").root_file({
+			".rumdl.toml",
+			"rumdl.toml",
+			".config/rumdl.toml",
+		}),
+		require_cwd = true,
+	},
 	sqlfluff = {
 		command = "sqlfluff",
 		args = {
@@ -28,8 +36,8 @@ M.formatters_by_ft = {
 	python = { "ruff_fix", "ruff_format", "ruff_organize_imports" },
 	javascript = { "biome-check" },
 	typescript = { "biome-check" },
-	markdown = { "prettier" },
-	mdx = { "prettier" },
+	markdown = { "rumdl", "prettier", stop_after_first = true },
+	mdx = { "rumdl", "prettier", stop_after_first = true },
 	pug = { "prettier" },
 	css = { "biome-check" },
 	html = { "djlint" },
